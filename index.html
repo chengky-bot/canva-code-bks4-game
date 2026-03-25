@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>購物預算遊戲 - 提詞助手 (iPad 優化版)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f0f4f8;
+            -webkit-tap-highlight-color: transparent; /* 移除 iOS 點擊高亮 */
+        }
+        .step-card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+            padding: 2.5rem 2rem;
+            border-left: 10px solid #3b82f6;
+        }
+        /* 加大輸入框與選擇器的觸控面積 */
+        input, select {
+            font-size: 1.2rem !important; /* iPad 大字體更易讀 */
+            border: 2px solid #e2e8f0;
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            width: 100%;
+            margin-top: 0.5rem;
+            appearance: none; /* 統一 iOS 樣式 */
+        }
+        input[type="color"] {
+            height: 4rem;
+            padding: 0.3rem;
+            cursor: pointer;
+        }
+        .item-row {
+            display: grid;
+            grid-template-columns: 1fr 100px 50px;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            align-items: center;
+        }
+        .add-btn {
+            background-color: #f8fafc;
+            color: #3b82f6;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: 2px dashed #3b82f6;
+            width: 100%;
+            margin-top: 0.5rem;
+            transition: all 0.2s;
+        }
+        .add-btn:active {
+            background-color: #eff6ff;
+            transform: scale(0.98);
+        }
+        .remove-btn {
+            background-color: #fee2e2;
+            color: #ef4444;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .copy-button {
+            background-color: #10b981;
+            color: white;
+            padding: 1.2rem;
+            border-radius: 9999px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 14px 0 rgba(16, 185, 129, 0.39);
+        }
+        label {
+            font-weight: bold;
+            color: #334155;
+            display: block;
+            font-size: 1.1rem;
+        }
+        /* 針對 iPad 橫向與直向的優化 */
+        @media (min-width: 768px) {
+            .grid-cols-custom {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="p-6 md:p-12 pb-32">
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold text-blue-800 mb-3">🛍️ 購物遊戲提詞助手</h1>
+            <p class="text-lg text-slate-600">填好資料，AI 就能幫你完成 Canva Code 遊戲！</p>
+        </header>
+
+        <!-- 第一部分 -->
+        <div class="step-card">
+            <h2 class="text-2xl font-bold text-blue-600 mb-4">1. 我的遊戲名稱</h2>
+            <input type="text" id="toolName" placeholder="例如：東京購物大挑戰">
+        </div>
+
+        <!-- 第二部分 -->
+        <div class="step-card" style="border-left-color: #ec4899;">
+            <h2 class="text-2xl font-bold text-pink-600 mb-4">2. 外觀風格設計</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <label>背景顏色：</label>
+                    <input type="color" id="bgColor" value="#ffffff">
+                </div>
+                <div>
+                    <label>按鈕強調色：</label>
+                    <input type="color" id="accentColor" value="#3b82f6">
+                </div>
+                <div class="md:col-span-2">
+                    <label>整體美術風格：</label>
+                    <select id="style">
+                        <option value="卡通遊戲風">🎨 卡通遊戲風</option>
+                        <option value="活潑校園風">🏫 活潑校園風</option>
+                        <option value="未來科技風">🚀 未來科技風</option>
+                        <option value="彩虹夢幻風">🌈 彩虹夢幻風</option>
+                        <option value="簡約現代風">📱 簡約現代風</option>
+                        <option value="復古像素風">👾 復古像素風</option>
+                        <option value="環保自然風">🌿 環保自然風</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第三部分 -->
+        <div class="step-card" style="border-left-color: #f59e0b;">
+            <h2 class="text-2xl font-bold text-yellow-600 mb-4">3. 預算與結果設定</h2>
+            <div class="space-y-6">
+                <div>
+                    <label>最大預算金額 ($)：</label>
+                    <input type="number" id="maxBudget" inputmode="decimal" placeholder="例如：2000">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label>夠錢時顯示顏色：</label>
+                        <input type="text" id="safeColor" placeholder="例如：綠色">
+                    </div>
+                    <div>
+                        <label>超支時顯示顏色：</label>
+                        <input type="text" id="overColor" placeholder="例如：紅色">
+                    </div>
+                </div>
+                <div>
+                    <label>成功結帳的訊息：</label>
+                    <input type="text" id="successMsg" placeholder="例如：理財王就是你！">
+                </div>
+                <div>
+                    <label>超支結帳的訊息：</label>
+                    <input type="text" id="failMsg" placeholder="例如：錢不夠喔，再試一次！">
+                </div>
+            </div>
+        </div>
+
+        <!-- 第四部分 -->
+        <div class="step-card" style="border-left-color: #10b981;">
+            <h2 class="text-2xl font-bold text-green-600 mb-4">4. 挑選商品 (模組化)</h2>
+            
+            <div class="mb-8">
+                <label class="text-blue-700 mb-3 text-xl">🍱 晚餐選擇：</label>
+                <div id="dinnerContainer">
+                    <div class="item-row">
+                        <input type="text" class="d-name" placeholder="晚餐名稱">
+                        <input type="number" class="d-price" inputmode="decimal" placeholder="$ 金額">
+                        <div class="remove-btn" onclick="this.parentElement.remove()">✕</div>
+                    </div>
+                </div>
+                <button class="add-btn" onclick="addItem('dinnerContainer')">+ 增加晚餐選項</button>
+            </div>
+
+            <div>
+                <label class="text-pink-700 mb-3 text-xl">🎁 手信選擇：</label>
+                <div id="souvenirContainer">
+                    <div class="item-row">
+                        <input type="text" class="s-name" placeholder="手信名稱">
+                        <input type="number" class="s-price" inputmode="decimal" placeholder="$ 金額">
+                        <div class="remove-btn" onclick="this.parentElement.remove()">✕</div>
+                    </div>
+                </div>
+                <button class="add-btn" onclick="addItem('souvenirContainer')">+ 增加手信選項</button>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-gray-100">
+                <label>版權聲明：</label>
+                <select id="copyright">
+                    <option value="HCWMC">© 2026 HCWMC</option>
+                    <option value="HKSAR">© 2026 HKSAR</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 生成按鈕 -->
+        <div class="text-center pb-20">
+            <button onclick="generatePrompt()" class="bg-blue-600 text-white px-10 py-5 rounded-full text-2xl font-bold hover:bg-blue-700 shadow-xl transition-all active:scale-95 transform">
+                🚀 生成我的遊戲指令 🚀
+            </button>
+
+            <div id="resultArea" class="hidden text-left bg-slate-900 text-green-400 p-8 rounded-2xl mt-10 relative border-4 border-slate-700">
+                <h3 class="text-white font-bold text-xl mb-4 flex items-center">
+                    <span class="mr-2">📝</span> 請複製以下指令到 Canva Code：
+                </h3>
+                <pre id="finalPrompt" class="whitespace-pre-wrap text-base md:text-lg leading-relaxed font-mono bg-slate-800 p-4 rounded-lg"></pre>
+                <button onclick="copyPrompt()" class="copy-button mt-6 w-full active:scale-95 transition-transform">
+                    📋 點擊複製文字 (準備貼到 Canva)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function addItem(containerId) {
+            const container = document.getElementById(containerId);
+            const prefix = containerId === 'dinnerContainer' ? 'd' : 's';
+            const div = document.createElement('div');
+            div.className = 'item-row';
+            div.innerHTML = `
+                <input type="text" class="${prefix}-name" placeholder="物品名稱">
+                <input type="number" class="${prefix}-price" inputmode="decimal" placeholder="$ 金額">
+                <div class="remove-btn" onclick="this.parentElement.remove()">✕</div>
+            `;
+            container.appendChild(div);
+            // 讓新增加的輸入框獲得一點震動反饋 (若設備支持)
+            if (window.navigator && window.navigator.vibrate) {
+                window.navigator.vibrate(10);
+            }
+        }
+
+        function collectItems(containerId, nameClass, priceClass) {
+            const names = document.getElementsByClassName(nameClass);
+            const prices = document.getElementsByClassName(priceClass);
+            let items = [];
+            for (let i = 0; i < names.length; i++) {
+                if (names[i].value && prices[i].value) {
+                    items.push(`${names[i].value} $${prices[i].value}`);
+                }
+            }
+            return items.join(', ');
+        }
+
+        function generatePrompt() {
+            const toolName = document.getElementById('toolName').value || '購物預算挑戰';
+            const bgColor = document.getElementById('bgColor').value;
+            const accentColor = document.getElementById('accentColor').value;
+            const style = document.getElementById('style').value;
+            const maxBudget = document.getElementById('maxBudget').value || '1000';
+            const safeColor = document.getElementById('safeColor').value || '綠色';
+            const overColor = document.getElementById('overColor').value || '紅色';
+            const successMsg = document.getElementById('successMsg').value || '理財成功！';
+            const failMsg = document.getElementById('failMsg').value || '超支了！';
+            
+            const dinnerItems = collectItems('dinnerContainer', 'd-name', 'd-price') || '晚餐 $100';
+            const souvenirItems = collectItems('souvenirContainer', 's-name', 's-price') || '手信 $50';
+            const copyright = document.getElementById('copyright').value;
+
+            const prompt = `請幫我寫一個單一 HTML 文件的購物預算互動遊戲。
+遊戲名稱：${toolName}
+外觀風格：${style}，背景顏色為 ${bgColor}，主色調為 ${accentColor}。
+副標題：在預算內聰明購物
+
+功能設計要求：
+1. 預算機制：讓玩家可以設定最高 $${maxBudget} 元的預算。
+2. 商品清單 (包含 + 與 - 按鈕)：
+   - 晚餐：${dinnerItems}
+   - 手信：${souvenirItems}
+3. 處理邏輯：
+   - 即時計算總金額與剩餘金額。
+   - 金額顯示：預算內顯示為「${safeColor}」，超支則變為「${overColor}」。
+4. 交互按鈕：要有「清除全部」和「結帳」。
+5. 遊戲結果：點擊結帳後彈出可愛的視窗：
+   - 預算內顯示："${successMsg}"
+   - 超支顯示："${failMsg}"
+6. 頁腳信息：顯示「此遊戲僅供教育用途，實際購物請理性消費」以及「© 2026 ${copyright}」。
+
+請確保代碼包含完整的 CSS 與 JS，介面要大氣、美觀，並適合平板觸控操作。`;
+
+            document.getElementById('finalPrompt').innerText = prompt;
+            document.getElementById('resultArea').classList.remove('hidden');
+            
+            setTimeout(() => {
+                document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+            }, 150);
+        }
+
+        function copyPrompt() {
+            const text = document.getElementById('finalPrompt').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            
+            const btn = document.querySelector('.copy-button');
+            const originalText = btn.innerText;
+            btn.innerText = '✅ 指令已複製！請貼到 Canva Code！';
+            btn.style.backgroundColor = '#059669';
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.backgroundColor = '#10b981';
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
